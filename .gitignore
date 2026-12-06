@@ -1,0 +1,26 @@
+*.iml
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/app/build
+.cxx
+*.jks
+*.keystore
+keystore.properties
+captures/
+.kotlin/
+*.bak
+banner_patch.py
+upload_to_github.sh
+*.apk
+*.aab
+project_dump.txt
+# Local-only working notes and artwork; not part of the published project
+AGENTS.md
+plan.md
+# Old Islandify-era screenshots are ignored; new Pulsify screenshots can be added normally
+docs/images/Screenshot_20261011_*.jpg
+docs/images/banners.png
+docs/images/before-after-charging.png

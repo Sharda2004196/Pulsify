@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- The island: black pill, kept inside the adaptive-icon safe zone. -->
+    <path
+        android:fillColor="#FF0B0B0D"
+        android:pathData="M41,40 h26 a14,14 0 0 1 0,28 h-26 a14,14 0 0 1 0,-28z" />
+    <path
+        android:pathData="M41,40 h26 a14,14 0 0 1 0,28 h-26 a14,14 0 0 1 0,-28z"
+        android:strokeColor="#FF4A3470"
+        android:strokeWidth="1.5" />
+
+    <!-- Bold P monogram: stem + bowl with a knocked-out centre. -->
+    <path
+        android:fillColor="#FFD2A8FF"
+        android:pathData="M44,46 h6 v16 h-6z" />
+    <path
+        android:fillColor="#FFD2A8FF"
+        android:fillType="evenOdd"
+        android:pathData="M48,46 h12 a7,7 0 0 1 0,14 h-12z M50,51 h9 a3,3 0 0 1 0,4 h-9z" />
+</vector>

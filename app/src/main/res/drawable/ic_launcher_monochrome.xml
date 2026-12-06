@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Themed-icon version: pill outline + P monogram, no colour. -->
+    <path
+        android:pathData="M41,40 h26 a14,14 0 0 1 0,28 h-26 a14,14 0 0 1 0,-28z"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="4" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M44,46 h6 v16 h-6z" />
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M48,46 h12 a7,7 0 0 1 0,14 h-12z M50,51 h9 a3,3 0 0 1 0,4 h-9z" />
+</vector>
