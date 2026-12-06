@@ -2,6 +2,10 @@
   <img src="docs/images/hero.png" alt="Pulsify" width="100%">
 </p>
 
+<p align="center">
+  <img src="design/logo_1024_rounded.png" alt="Pulsify app icon" width="96">
+</p>
+
 # Pulsify
 
 **Dynamic Island for Android.** A small pill at the top of the screen that grows into a banner or a card for notifications, calls, music, charging, timers and live activities.
