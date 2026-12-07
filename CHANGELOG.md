@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4 (2026-12-07)
+
+- Fixed app icons falling back to a letter avatar after a fresh install: the Activity now attaches the controller before previews resolve icons, and failed icon lookups are no longer cached.
+
 ## 1.3 (2026-12-07)
 
 - Rebranded the app as Pulsify with the new package `com.pulsify.app`. Existing Islandify settings do not carry over.

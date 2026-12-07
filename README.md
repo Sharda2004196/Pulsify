@@ -6,7 +6,7 @@
 
 **Dynamic Island for Android.** A small pill at the top of the screen that grows into a banner or a card for notifications, calls, music, charging, timers and live activities.
 
-> **Version 1.3** (versionCode 3) · package `com.pulsify.app` · minSdk 26 (Android 8.0) · targetSdk / compileSdk 35 · English + Hindi · **no data collection; the only network access is an optional update check**
+> **Version 1.4** (versionCode 4) · package `com.pulsify.app` · minSdk 26 (Android 8.0) · targetSdk / compileSdk 35 · English + Hindi · **no data collection; the only network access is an optional update check**
 
 Pulsify is developed by [Sharda2004196](https://github.com/Sharda2004196) and is based on [Islandify](https://github.com/bughunter11/Islandify) by bughunter11, licensed under MIT.
 
