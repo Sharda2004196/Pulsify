@@ -25,6 +25,7 @@ enum class Trigger(val key: String, @StringRes val label: Int) {
     Airplane("airplane", R.string.trigger_airplane),
     Location("location", R.string.trigger_location),
     Screenshot("screenshot", R.string.trigger_screenshot),
+    Wifi("wifi", R.string.trigger_wifi),
     Navigation("nav", R.string.trigger_navigation),
     Tracking("track", R.string.trigger_tracking),
     Downloads("download", R.string.trigger_downloads),
@@ -48,6 +49,7 @@ enum class IslandKind(val key: String, @StringRes val label: Int, val popup: Boo
     Airplane("airplane", R.string.banner_airplane, true),
     Location("location", R.string.banner_location, true),
     Screenshot("screenshot", R.string.banner_screenshot, true),
+    Wifi("wifi", R.string.banner_wifi, true),
     Call("call", R.string.banner_call, false),
     Media("media", R.string.banner_music, false),
     Timer("timer", R.string.banner_timer, false),
@@ -85,6 +87,7 @@ fun kindOf(m: IslandMode): IslandKind? = when (m) {
         ToggleKind.Airplane -> IslandKind.Airplane
         ToggleKind.Location -> IslandKind.Location
         ToggleKind.Screenshot -> IslandKind.Screenshot
+        ToggleKind.Wifi -> IslandKind.Wifi
     }
     is IslandMode.Call -> IslandKind.Call
     is IslandMode.Media -> IslandKind.Media
@@ -155,6 +158,7 @@ object IslandSettings {
     val islandTheme = MutableStateFlow("obsidian")               // island-only colour theme key
     val islandCustom = MutableStateFlow(0xFF000000.toInt())      // used when islandTheme == "custom"
     val islandOpacity = MutableStateFlow(0)                      // 0 = default (opaque), 55 / 70 / 85 / 100
+    val islandDesign = MutableStateFlow("default")               // pill finish: default / glass / acrylic / blur
     val idlePages = MutableStateFlow("clock:calendar:battery:focus")  // enabled idle-card pages
 
     /** Enabled pages in canonical order; an empty selection always falls back to the clock. */
@@ -173,6 +177,7 @@ object IslandSettings {
     val idlePill = MutableStateFlow(true)                        // small pill stays on screen when idle (tap = time / date / battery)
     val swipeSkip = MutableStateFlow(true)                       // swipe left/right on the island to skip tracks
     val stickyNotif = MutableStateFlow(false)                    // notifications stay on the island until tapped / swiped away
+    val autoUpdate = MutableStateFlow(true)                      // check GitHub for updates (opt-out for a fully offline app)
     val swipeUp = MutableStateFlow(SwipeAction.Dismiss)
     val swipeDown = MutableStateFlow(SwipeAction.None)
     val swipeLeft = MutableStateFlow(SwipeAction.NextTrack)
@@ -230,12 +235,14 @@ object IslandSettings {
         islandTheme.value = p.getString("islandTheme", "obsidian") ?: "obsidian"
         islandCustom.value = p.getInt("islandCustom", 0xFF000000.toInt())
         islandOpacity.value = p.getInt("islandOpacity", 0)
+        islandDesign.value = p.getString("islandDesign", "default") ?: "default"
         val savedPages = p.getString("idlePages", "clock:calendar:battery") ?: "clock:calendar:battery"
         // Phase 6 migration: existing selections gain the new focus page once.
         idlePages.value = if ("focus" in savedPages) savedPages else "$savedPages:focus"
         autoCollapseSec.value = p.getInt("autoCollapse", 6)
         swipeSkip.value = p.getBoolean("swipeSkip", true)
         stickyNotif.value = p.getBoolean("stickyNotif", false)
+        autoUpdate.value = p.getBoolean("autoUpdate", true)
         swipeUp.value = SwipeAction.from(p.getString("swipeUp", null), SwipeAction.Dismiss)
         swipeDown.value = SwipeAction.from(p.getString("swipeDown", null), SwipeAction.None)
         swipeLeft.value = SwipeAction.from(p.getString("swipeLeft", null), SwipeAction.NextTrack)
@@ -273,10 +280,12 @@ object IslandSettings {
             ?.putString("islandTheme", islandTheme.value)
             ?.putInt("islandCustom", islandCustom.value)
             ?.putInt("islandOpacity", islandOpacity.value)
+            ?.putString("islandDesign", islandDesign.value)
             ?.putString("idlePages", idlePages.value)
             ?.putInt("autoCollapse", autoCollapseSec.value)
             ?.putBoolean("swipeSkip", swipeSkip.value)
             ?.putBoolean("stickyNotif", stickyNotif.value)
+            ?.putBoolean("autoUpdate", autoUpdate.value)
             ?.putString("swipeUp", swipeUp.value.key)
             ?.putString("swipeDown", swipeDown.value.key)
             ?.putString("swipeLeft", swipeLeft.value.key)
@@ -358,6 +367,7 @@ object IslandSettings {
         autoCollapseSec.value = 6
         swipeSkip.value = true
         stickyNotif.value = false
+        autoUpdate.value = true
         swipeUp.value = SwipeAction.Dismiss
         swipeDown.value = SwipeAction.None
         swipeLeft.value = SwipeAction.NextTrack
@@ -367,6 +377,7 @@ object IslandSettings {
         islandTheme.value = "obsidian"
         islandCustom.value = 0xFF000000.toInt()
         islandOpacity.value = 0
+        islandDesign.value = "default"
         idlePages.value = "clock:calendar:battery:focus"
         theme.value = 0
         accentSource.value = 0

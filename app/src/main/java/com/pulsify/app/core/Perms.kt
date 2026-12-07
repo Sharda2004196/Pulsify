@@ -58,6 +58,15 @@ object Perms {
         ContextCompat.checkSelfPermission(c, Manifest.permission.BLUETOOTH_CONNECT) ==
         PackageManager.PERMISSION_GRANTED
 
+    /** Android 8+ requires the user to allow installs from this app before an APK can be opened. */
+    fun canInstall(c: Context) = Build.VERSION.SDK_INT < 26 ||
+        runCatching { c.packageManager.canRequestPackageInstalls() }.getOrDefault(true)
+
+    fun openInstallSettings(c: Context) = go(c,
+        Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${c.packageName}"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    )
+
     fun battery(c: Context) = runCatching {
         c.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(c.packageName)
     }.getOrDefault(false)

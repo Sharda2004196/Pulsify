@@ -56,6 +56,7 @@ fun CustomizeScreen() {
     val appAccent by IslandSettings.islandAppAccent.collectAsState()
     val islandOpacity by IslandSettings.islandOpacity.collectAsState()
     val islandThemeKey by IslandSettings.islandTheme.collectAsState()
+    val islandDesignKey by IslandSettings.islandDesign.collectAsState()
     val customIsland by IslandSettings.islandCustom.collectAsState()
     val idlePages by IslandSettings.idlePages.collectAsState()
     val collapse by IslandSettings.autoCollapseSec.collectAsState()
@@ -156,6 +157,19 @@ fun CustomizeScreen() {
                     stringResource(R.string.cust_bg_saturation), Icons.Rounded.Palette, "${(sat * 100).toInt()}%",
                     sat, 0f..1f, { sat = it; push() }, { IslandSettings.save() }
                 )
+            }
+            Text(stringResource(R.string.cust_island_design))
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                IslandDesign.entries.forEach { dsg ->
+                    FilterChip(
+                        selected = islandDesignKey == dsg.key,
+                        onClick = { IslandSettings.islandDesign.value = dsg.key; IslandSettings.save() },
+                        label = { Text(stringResource(dsg.label)) }
+                    )
+                }
             }
         }
 

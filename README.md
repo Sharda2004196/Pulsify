@@ -6,7 +6,7 @@
 
 **Dynamic Island for Android.** A small pill at the top of the screen that grows into a banner or a card for notifications, calls, music, charging, timers and live activities.
 
-> **Version 1.2** (versionCode 2) · package `com.pulsify.app` · minSdk 26 (Android 8.0) · targetSdk / compileSdk 35 · English + Hindi · **offline by design, no INTERNET permission**
+> **Version 1.2** (versionCode 2) · package `com.pulsify.app` · minSdk 26 (Android 8.0) · targetSdk / compileSdk 35 · English + Hindi · **no data collection; the only network access is an optional update check**
 
 Pulsify is developed by [Sharda2004196](https://github.com/Sharda2004196) and is based on [Islandify](https://github.com/bughunter11/Islandify) by bughunter11, licensed under MIT.
 
@@ -70,6 +70,7 @@ Every activity below has its own on/off switch in **Activities**. Apps can be bl
 | Silent, DND and flashlight | Banner when ringer mode, Do Not Disturb or the torch changes. The first state report after registration is treated as the current state, not a change. |
 | Airplane mode | Banner when airplane mode turns on or off. |
 | Location | Banner when location services turn on or off. |
+| Wi-Fi | Banner when Wi‑Fi connects to or disconnects from a network. No extra permission — read from system broadcasts. |
 | Screenshot | Banner when a screenshot is taken. Uses a HyperOS broadcast, so this works on HyperOS. |
 | Downloads | Live progress banner for downloads and uploads read from progress notifications. |
 | Navigation | Live directions from Google Maps, Waze or OsmAnd. |
@@ -107,6 +108,7 @@ All settings are stored in `SharedPreferences("pulsify")` and exposed as `StateF
 
 - Opacity: Default, 55%, 70%, 85%, 100%.
 - Island-only themes: Obsidian, Evergreen, Graphite, Slate, Espresso and Custom (HSV hue, brightness and saturation). These colour the island independently of the app screens.
+- Pill design finish: Default, Glass, Acrylic or Blur. These are simulated with translucency and gradient highlights — an overlay window cannot blur the content behind it.
 
 ### Behaviour and motion
 
@@ -140,7 +142,7 @@ Each of the four swipe directions can be set independently to: do nothing, dismi
 | Activities | One toggle per activity listed above. |
 | Customize | Shape, island look, idle pages, animation, position, behaviour, gestures, accent, background, theme, language and reset. |
 | Apps | Search installed apps (including system apps), block or allow each one, or allow/block all. `QUERY_ALL_PACKAGES` makes apps without a launcher icon visible here. |
-| About | Version/build, device and system info, island state, developer credit, setup status, gesture guide, permission help and links to the developer profile and source code. |
+| About | Version/build, device and system info, island state, updates (check/download), developer credit, setup status, gesture guide, permission help and links to the developer profile and source code. |
 
 The first launch opens a short setup screen for the required permissions.
 
@@ -154,7 +156,7 @@ The first launch opens a short setup screen for the required permissions.
 
 ## Privacy and permissions
 
-Everything runs on device. There is no INTERNET permission, so Pulsify cannot send notifications or any other data anywhere. It does not read or record the screen; the accessibility service exists only to host the overlay above the status bar.
+Everything runs on device. Pulsify sends no data, has no analytics and no cloud services. Its only network use is an **optional update check** against the public GitHub releases API: a small GET about every 6 hours (and a manual "Check now" button), plus downloading the APK when you tap Download. Turn the check off in **About → Updates** for a fully offline app. It does not read or record the screen; the accessibility service exists only to host the overlay above the status bar.
 
 | Permission / access | Why it is requested |
 |---|---|
@@ -166,8 +168,14 @@ Everything runs on device. There is no INTERNET permission, so Pulsify cannot se
 | Ignore battery optimizations | Ask the system not to stop the island. |
 | Query all packages | List apps in the Apps tab so they can be blocked. |
 | Receive boot completed | Restart the watchdog after a reboot. |
+| Internet (`INTERNET`) | Check GitHub for a new release and download its APK. Nothing is uploaded. |
+| Install unknown apps (`REQUEST_INSTALL_PACKAGES`) | Open the downloaded APK with the system installer. Android 8+ asks you to allow this once in Settings. |
 
-No camera, microphone, contacts, call-log, calendar-event, location or network permissions are requested. Answering and declining calls uses the notification's own buttons.
+No camera, microphone, contacts, call-log, calendar-event or location permissions are requested. Answering and declining calls uses the notification's own buttons.
+
+## Updates
+
+**About → Updates** has a "Check for updates" switch (on by default), a "Check now" button, and a "Skip this version" action. In the background, the foreground service checks the GitHub releases API at most once every 6 hours and posts a notification when a newer version is found; tapping it opens the About tab. Downloading uses Android's `DownloadManager`, and when it finishes the system installer opens (you may first need to allow "Install unknown apps" for Pulsify). Updates install over the old version and keep your settings because the package name and signing key stay the same.
 
 ## Install and first run
 

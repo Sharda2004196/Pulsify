@@ -204,6 +204,9 @@ fun HomeScreen(tick: Int) {
                 TestAction(R.string.banner_screenshot, Icons.Rounded.Screenshot) {
                     IslandController.flash(IslandMode.Toggle(ToggleKind.Screenshot, true), 2000)
                 },
+                TestAction(R.string.banner_wifi, Icons.Rounded.Wifi) {
+                    IslandController.flash(IslandMode.Toggle(ToggleKind.Wifi, true), 2500)
+                },
             ))
             TestGroup(R.string.test_group_live, listOf(
                 TestAction(R.string.trigger_navigation, Icons.Rounded.Navigation) {

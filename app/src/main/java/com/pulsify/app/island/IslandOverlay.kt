@@ -19,6 +19,8 @@ import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings
 import android.location.LocationManager
+import android.net.wifi.WifiManager
+import android.net.NetworkInfo
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.WindowManager
@@ -153,6 +155,7 @@ class IslandOverlay(
     private var lastFilter = -1
     private var lastAirplane = false
     private var lastLocation = false
+    private var lastWifi = false
     private var lastScreenshot = 0L
 
     @Suppress("DEPRECATION")
@@ -164,6 +167,16 @@ class IslandOverlay(
             runCatching { Settings.Secure.getInt(c.contentResolver, Settings.Secure.LOCATION_MODE, 0) != 0 }
                 .getOrDefault(false)
         }
+
+    /**
+     * Wi-Fi connection state without ACCESS_NETWORK_STATE / ACCESS_WIFI_STATE: the sticky
+     * WIFI_STATE_CHANGED broadcast reports whether Wi-Fi is on (no permission needed to receive).
+     */
+    @Suppress("DEPRECATION")
+    private fun wifiEnabled(c: Context): Boolean = runCatching {
+        c.registerReceiver(null, IntentFilter(WifiManager.WIFI_STATE_CHANGED_ACTION))
+            ?.getIntExtra(WifiManager.EXTRA_WIFI_STATE, -1) == WifiManager.WIFI_STATE_ENABLED
+    }.getOrDefault(false)
 
     private val soundReceiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
@@ -191,7 +204,8 @@ class IslandOverlay(
         }
     }
 
-    /** Airplane mode + location, each with its own switch in the Activities tab. */
+    /** Airplane mode + location + Wi-Fi, each with its own switch in the Activities tab. */
+    @Suppress("DEPRECATION")
     private val systemReceiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
             when (i.action) {
@@ -208,6 +222,27 @@ class IslandOverlay(
                     if (on == lastLocation) return
                     lastLocation = on
                     IslandController.flash(IslandMode.Toggle(ToggleKind.Location, on), 2500)
+                }
+                WifiManager.WIFI_STATE_CHANGED_ACTION -> {
+                    // Turning Wi-Fi off always means disconnected; avoid a second flash when the
+                    // network-state broadcast follows. No ACCESS_WIFI_STATE needed to receive this.
+                    if (!IslandSettings.isOn(Trigger.Wifi)) return
+                    if (i.getIntExtra(WifiManager.EXTRA_WIFI_STATE, -1) == WifiManager.WIFI_STATE_DISABLED && lastWifi) {
+                        lastWifi = false
+                        IslandController.flash(IslandMode.Toggle(ToggleKind.Wifi, false), 2500)
+                    }
+                }
+                WifiManager.NETWORK_STATE_CHANGED_ACTION -> {
+                    if (!IslandSettings.isOn(Trigger.Wifi)) return
+                    val ni: NetworkInfo? = if (Build.VERSION.SDK_INT >= 33) {
+                        i.getParcelableExtra(WifiManager.EXTRA_NETWORK_INFO, NetworkInfo::class.java)
+                    } else {
+                        @Suppress("DEPRECATION") i.getParcelableExtra(WifiManager.EXTRA_NETWORK_INFO)
+                    }
+                    val on = ni?.isConnected == true
+                    if (on == lastWifi) return
+                    lastWifi = on
+                    IslandController.flash(IslandMode.Toggle(ToggleKind.Wifi, on), 2500)
                 }
             }
         }
@@ -558,8 +593,9 @@ class IslandOverlay(
             } else runCatching { host.unregisterReceiver(soundReceiver) }
         }
 
-        // Airplane mode + location: prime current state so only real changes pop up.
-        val wantSystem = IslandSettings.isOn(Trigger.Airplane) || IslandSettings.isOn(Trigger.Location)
+        // Airplane mode + location + Wi-Fi: prime current state so only real changes pop up.
+        val wantSystem = IslandSettings.isOn(Trigger.Airplane) ||
+            IslandSettings.isOn(Trigger.Location) || IslandSettings.isOn(Trigger.Wifi)
         if (wantSystem != systemOn) {
             systemOn = wantSystem
             if (wantSystem) {
@@ -567,11 +603,14 @@ class IslandOverlay(
                     Settings.Global.getInt(host.contentResolver, Settings.Global.AIRPLANE_MODE_ON, 0) != 0
                 }.getOrDefault(false)
                 lastLocation = locationOn(host)
+                lastWifi = wifiEnabled(host)
                 ContextCompat.registerReceiver(
                     host, systemReceiver,
                     IntentFilter().apply {
                         addAction(Intent.ACTION_AIRPLANE_MODE_CHANGED)
                         addAction(LocationManager.MODE_CHANGED_ACTION)
+                        addAction(WifiManager.WIFI_STATE_CHANGED_ACTION)
+                        addAction(WifiManager.NETWORK_STATE_CHANGED_ACTION)
                     },
                     ContextCompat.RECEIVER_NOT_EXPORTED
                 )

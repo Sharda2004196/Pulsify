@@ -68,7 +68,7 @@ sealed interface IslandMode {
     ) : IslandMode
 }
 
-enum class ToggleKind { Silent, Vibrate, Dnd, Flashlight, Airplane, Location, Screenshot }
+enum class ToggleKind { Silent, Vibrate, Dnd, Flashlight, Airplane, Location, Screenshot, Wifi }
 
 enum class LiveKind { Navigation, Tracking, Download }
 

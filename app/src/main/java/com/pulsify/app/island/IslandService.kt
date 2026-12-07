@@ -19,6 +19,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -51,6 +52,15 @@ class IslandService : Service() {
             }
         }
         scope.launch { IslandHealth.watch(this@IslandService) }
+        // Update checks piggyback on this already-running service: one throttled HTTP GET at most
+        // every 6 hours, no extra alarm or job. The toggle is read on every tick so opting out
+        // takes effect immediately without restarting the service.
+        scope.launch {
+            while (true) {
+                if (IslandSettings.autoUpdate.value) Updater.check(this@IslandService)
+                delay(60_000L)
+            }
+        }
         running.value = true
     }
 

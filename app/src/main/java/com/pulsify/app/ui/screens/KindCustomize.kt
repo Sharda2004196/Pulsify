@@ -44,6 +44,7 @@ private fun IslandKind.icon(): ImageVector = when (this) {
     IslandKind.Airplane -> Icons.Rounded.AirplanemodeActive
     IslandKind.Location -> Icons.Rounded.LocationOn
     IslandKind.Screenshot -> Icons.Rounded.Screenshot
+    IslandKind.Wifi -> Icons.Rounded.Wifi
     IslandKind.Call -> Icons.Rounded.Call
     IslandKind.Media -> Icons.Rounded.MusicNote
     IslandKind.Timer -> Icons.Rounded.Timer
@@ -69,6 +70,7 @@ private fun IslandKind.demo(): IslandMode = when (this) {
     IslandKind.Airplane -> IslandMode.Toggle(ToggleKind.Airplane, true)
     IslandKind.Location -> IslandMode.Toggle(ToggleKind.Location, true)
     IslandKind.Screenshot -> IslandMode.Toggle(ToggleKind.Screenshot, true)
+    IslandKind.Wifi -> IslandMode.Toggle(ToggleKind.Wifi, true)
     IslandKind.Call -> IslandMode.Call("Mummy", true, 0L)
     IslandKind.Media -> IslandMode.Media("Blinding Lights", "The Weeknd", true)
     IslandKind.Timer -> IslandMode.Timer(42, 60)
@@ -82,7 +84,7 @@ private val GROUPS: List<Pair<Int, List<IslandKind>>> = listOf(
     R.string.test_group_basic to listOf(
         IslandKind.Notification, IslandKind.Charging, IslandKind.Unplugged, IslandKind.LowBattery,
         IslandKind.Device, IslandKind.Silent, IslandKind.Vibrate, IslandKind.Dnd, IslandKind.Flashlight,
-        IslandKind.Airplane, IslandKind.Location, IslandKind.Screenshot,
+        IslandKind.Airplane, IslandKind.Location, IslandKind.Screenshot, IslandKind.Wifi,
     ),
     R.string.kind_group_island to listOf(
         IslandKind.Call, IslandKind.Media, IslandKind.Timer,

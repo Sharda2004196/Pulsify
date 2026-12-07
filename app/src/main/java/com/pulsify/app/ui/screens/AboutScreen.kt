@@ -30,7 +30,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -108,6 +112,54 @@ fun AboutScreen(tick: Int) {
             InfoRow(stringResource(R.string.about_device), device)
             InfoRow(stringResource(R.string.about_system), android)
             InfoRow(stringResource(R.string.about_island), stringResource(if (running) R.string.about_running else R.string.common_off))
+        }
+
+        /* ---------- Updates: the only reason the app has INTERNET ---------- */
+        SectionCard(title = stringResource(R.string.about_updates), icon = Icons.Rounded.SystemUpdate) {
+            val autoUpdate by IslandSettings.autoUpdate.collectAsState()
+            val available = Updater.available.collectAsState().value
+            val checkOk = Updater.lastCheckOk.collectAsState().value
+            val scope = rememberCoroutineScope()
+            var checking by remember { mutableStateOf(false) }
+            var checked by remember { mutableStateOf(false) }
+
+            ToggleRow(
+                icon = Icons.Rounded.Update,
+                title = stringResource(R.string.update_toggle),
+                subtitle = stringResource(R.string.update_toggle_sub),
+                checked = autoUpdate,
+                onChange = { IslandSettings.autoUpdate.value = it; IslandSettings.save() }
+            )
+            if (available != null) {
+                Text(stringResource(R.string.update_available, available.version))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilledTonalButton(onClick = {
+                        if (!Perms.canInstall(ctx)) Perms.openInstallSettings(ctx)
+                        else Updater.startDownload(ctx, available)
+                    }) { Text(stringResource(R.string.update_download)) }
+                    TextButton(onClick = { Updater.dismiss(ctx, available.version) }) {
+                        Text(stringResource(R.string.update_skip))
+                    }
+                }
+            } else if (checking) {
+                Text(stringResource(R.string.update_checking))
+            } else if (checked) {
+                Text(stringResource(if (checkOk == false) R.string.update_error else R.string.update_none))
+            }
+            if (!Perms.canInstall(ctx)) {
+                Text(stringResource(R.string.update_install_hint))
+                TextButton(onClick = { Perms.openInstallSettings(ctx) }) {
+                    Text(stringResource(R.string.update_install_settings))
+                }
+            }
+            TextButton(onClick = {
+                scope.launch {
+                    checking = true
+                    Updater.check(ctx, force = true)
+                    checking = false
+                    checked = true
+                }
+            }) { Text(stringResource(R.string.update_check_now)) }
         }
 
         SectionCard(title = stringResource(R.string.about_developer), icon = Icons.Rounded.Code) {

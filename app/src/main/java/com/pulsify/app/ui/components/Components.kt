@@ -492,6 +492,7 @@ internal fun Trigger.icon(): ImageVector = when (this) {
     Trigger.Airplane -> Icons.Rounded.AirplanemodeActive
     Trigger.Location -> Icons.Rounded.LocationOn
     Trigger.Screenshot -> Icons.Rounded.Screenshot
+    Trigger.Wifi -> Icons.Rounded.Wifi
     Trigger.Navigation -> Icons.Rounded.Navigation
     Trigger.Tracking -> Icons.Rounded.DeliveryDining
     Trigger.Downloads -> Icons.Rounded.Download
@@ -511,6 +512,7 @@ internal fun Trigger.hint(): Int = when (this) {
     Trigger.Airplane -> R.string.hint_airplane
     Trigger.Location -> R.string.hint_location
     Trigger.Screenshot -> R.string.hint_screenshot
+    Trigger.Wifi -> R.string.hint_wifi
     Trigger.Navigation -> R.string.hint_navigation
     Trigger.Tracking -> R.string.hint_tracking
     Trigger.Downloads -> R.string.hint_downloads

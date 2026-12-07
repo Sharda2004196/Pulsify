@@ -99,6 +99,7 @@ private fun IslandMode.Toggle.icon(): ImageVector = when (kind) {
     ToggleKind.Airplane -> if (on) Icons.Rounded.AirplanemodeActive else Icons.Rounded.AirplanemodeInactive
     ToggleKind.Location -> if (on) Icons.Rounded.LocationOn else Icons.Rounded.LocationOff
     ToggleKind.Screenshot -> Icons.Rounded.Screenshot
+    ToggleKind.Wifi -> if (on) Icons.Rounded.Wifi else Icons.Rounded.WifiOff
 }
 
 private fun IslandMode.Toggle.title(): String = when (kind) {
@@ -109,6 +110,7 @@ private fun IslandMode.Toggle.title(): String = when (kind) {
     ToggleKind.Airplane -> if (on) "Airplane mode on" else "Airplane mode off"
     ToggleKind.Location -> if (on) "Location on" else "Location off"
     ToggleKind.Screenshot -> "Screenshot taken"
+    ToggleKind.Wifi -> if (on) "Wi-Fi connected" else "Wi-Fi disconnected"
 }
 
 private fun IslandMode.Toggle.subtitle(): String = when (kind) {
@@ -119,6 +121,7 @@ private fun IslandMode.Toggle.subtitle(): String = when (kind) {
     ToggleKind.Airplane -> if (on) "Radios are off" else "Radios are back on"
     ToggleKind.Location -> if (on) "Location services are on" else "Location services are off"
     ToggleKind.Screenshot -> "Saved to your gallery"
+    ToggleKind.Wifi -> if (on) "Connected to a network" else "No Wi-Fi connection"
 }
 
 private fun IslandMode.Toggle.tint(): Color = when (kind) {
@@ -128,6 +131,7 @@ private fun IslandMode.Toggle.tint(): Color = when (kind) {
     ToggleKind.Airplane -> if (on) Orange else Green
     ToggleKind.Location -> if (on) Green else Muted
     ToggleKind.Screenshot -> LiveBlue
+    ToggleKind.Wifi -> if (on) Green else Muted
 }
 
 private fun IslandMode.Live.icon(): ImageVector {
@@ -253,6 +257,7 @@ private fun IslandBody(
     val themeKey by IslandSettings.islandTheme.collectAsState()
     val customColor by IslandSettings.islandCustom.collectAsState()
     val opacity by IslandSettings.islandOpacity.collectAsState()
+    val designKey by IslandSettings.islandDesign.collectAsState()
     // Collecting here is required: idlePageKeys() reads a plain StateFlow, which Compose cannot
     // observe on its own, so changing the enabled pages would not resize the window.
     val idlePagesState by IslandSettings.idlePages.collectAsState()
@@ -263,6 +268,40 @@ private fun IslandBody(
     // 0 is the "default" sentinel and must stay fully opaque so the original look is unchanged.
     val fillAlpha = if (opacity == 0) 1f else (opacity / 100f).coerceIn(0.3f, 1f)
     val baseColor = if (islandTheme == IslandTheme.Custom) Color(customColor) else Color(islandTheme.base)
+    val design = IslandDesign.from(designKey)
+    // Background finish, layered over the theme colour and opacity. A real backdrop blur is not
+    // possible for an overlay window (it cannot sample what is behind it), so Glass / Acrylic /
+    // Blur are simulated with translucency and gradient highlights.
+    val fillBrush: Brush = when (design) {
+        IslandDesign.Default -> SolidColor(baseColor.copy(alpha = fillAlpha))
+        IslandDesign.Glass -> Brush.linearGradient(
+            listOf(
+                Color.White.copy(alpha = 0.22f * fillAlpha),
+                baseColor.copy(alpha = 0.62f * fillAlpha),
+                baseColor.copy(alpha = 0.78f * fillAlpha)
+            )
+        )
+        IslandDesign.Acrylic -> Brush.verticalGradient(
+            listOf(
+                Color.White.copy(alpha = 0.10f * fillAlpha),
+                baseColor.copy(alpha = 0.85f * fillAlpha),
+                baseColor.copy(alpha = 0.94f * fillAlpha)
+            )
+        )
+        IslandDesign.Blur -> Brush.verticalGradient(
+            listOf(
+                Color.White.copy(alpha = 0.18f * fillAlpha),
+                baseColor.copy(alpha = 0.55f * fillAlpha),
+                baseColor.copy(alpha = 0.72f * fillAlpha)
+            )
+        )
+    }
+    val designBorder = when (design) {
+        IslandDesign.Default -> Color(islandTheme.border).copy(alpha = fillAlpha)
+        IslandDesign.Glass -> Color.White.copy(alpha = 0.34f * fillAlpha)
+        IslandDesign.Acrylic -> Color.White.copy(alpha = 0.20f * fillAlpha)
+        IslandDesign.Blur -> Color.White.copy(alpha = 0.28f * fillAlpha)
+    }
     // Each banner type (message, charging, unplugged, ...) has its own size
     val kind = kindOf(mode)
     val bs = kind?.let { kindStyles[it.key] } ?: KindStyle()
@@ -383,7 +422,7 @@ private fun IslandBody(
                 .width(width - focusExtra)
                 .height(height)
                 .clip(shape)
-                .background(baseColor.copy(alpha = fillAlpha))
+                .background(fillBrush)
             .drawBehind {
                 if (glowColor.alpha > 0f) {
                     drawRect(
@@ -394,11 +433,38 @@ private fun IslandBody(
                         )
                     )
                 }
+                // Finish sheen: what sells the glass / acrylic look on top of the glow.
+                when (design) {
+                    IslandDesign.Glass -> drawRect(
+                        Brush.linearGradient(
+                            listOf(Color.White.copy(alpha = 0.10f * fillAlpha), Color.Transparent),
+                            start = Offset.Zero,
+                            end = Offset(size.width, size.height)
+                        )
+                    )
+                    IslandDesign.Acrylic -> drawRect(
+                        Brush.verticalGradient(
+                            listOf(
+                                Color.White.copy(alpha = 0.05f * fillAlpha),
+                                Color.Transparent,
+                                Color.Black.copy(alpha = 0.12f * fillAlpha)
+                            )
+                        )
+                    )
+                    IslandDesign.Blur -> drawRect(
+                        Brush.radialGradient(
+                            listOf(Color.White.copy(alpha = 0.16f * fillAlpha), Color.Transparent),
+                            center = Offset(size.width / 2f, 0f),
+                            radius = size.width * 0.9f
+                        )
+                    )
+                    IslandDesign.Default -> {}
+                }
             }
             .border(
                 0.6.dp,
                 if (glowColor.alpha > 0f) glowColor.copy(alpha = glowColor.alpha * 0.55f * fillAlpha)
-                else Color(islandTheme.border).copy(alpha = fillAlpha),
+                else designBorder,
                 shape
             )
             // One gesture handler for everything: tap, long-press and swipe.

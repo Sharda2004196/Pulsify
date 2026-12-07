@@ -25,3 +25,22 @@ enum class IslandTheme(
         fun from(key: String?): IslandTheme = entries.firstOrNull { it.key == key } ?: Obsidian
     }
 }
+
+/**
+ * Background finish for the island itself, layered on top of the theme colour and opacity.
+ * A real backdrop blur is not possible for an overlay window (it cannot sample what is
+ * behind it), so Glass / Acrylic / Blur are simulated with translucency and gradients.
+ */
+enum class IslandDesign(
+    val key: String,
+    @StringRes val label: Int,
+) {
+    Default("default", R.string.design_default),
+    Glass("glass", R.string.design_glass),
+    Acrylic("acrylic", R.string.design_acrylic),
+    Blur("blur", R.string.design_blur);
+
+    companion object {
+        fun from(key: String?): IslandDesign = entries.firstOrNull { it.key == key } ?: Default
+    }
+}

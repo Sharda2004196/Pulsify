@@ -1,5 +1,6 @@
 package com.pulsify.app
 import android.content.Context
+import android.content.Intent
 import com.pulsify.app.core.AppLanguage
 import com.pulsify.app.R
 import androidx.compose.ui.res.stringResource
@@ -56,6 +57,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import com.pulsify.app.core.IslandControl
 import com.pulsify.app.core.IslandSettings
 import com.pulsify.app.core.Perms
+import com.pulsify.app.core.Updater
 import com.pulsify.app.island.IslandService
 import com.pulsify.app.island.IslandHealth
 import com.pulsify.app.ui.onboarding.OnboardingScreen
@@ -69,6 +71,8 @@ import com.pulsify.app.ui.theme.AppTheme
 class MainActivity : ComponentActivity() {
     // Incremented in onResume so permission status refreshes when returning from Settings
     private var tick by mutableIntStateOf(0)
+    // The update notification opens the About tab directly.
+    private var openUpdate by mutableStateOf(false)
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLanguage.wrap(newBase))
@@ -79,7 +83,13 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         IslandSettings.init(this)
-        setContent { AppTheme { AppRoot(tick) } }
+        openUpdate = intent?.getBooleanExtra(Updater.EXTRA_OPEN_UPDATE, false) ?: false
+        setContent { AppTheme { AppRoot(tick, openUpdate) } }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openUpdate = intent.getBooleanExtra(Updater.EXTRA_OPEN_UPDATE, false)
     }
 
     override fun onResume() {
@@ -99,7 +109,7 @@ private enum class Tab(@StringRes val label: Int, val icon: ImageVector) {
 
 /** Shows onboarding until setup is finished, then the main tabbed app. */
 @Composable
-private fun AppRoot(tick: Int) {
+private fun AppRoot(tick: Int, openUpdate: Boolean) {
     val ctx = LocalContext.current
     val onboarded by IslandSettings.onboarded.collectAsState()
     val enabled by IslandSettings.enabled.collectAsState()
@@ -115,7 +125,7 @@ private fun AppRoot(tick: Int) {
     if (!ready) {
         OnboardingScreen(tick)
     } else {
-        MainTabs(tick)
+        MainTabs(tick, openUpdate)
     }
 }
 
@@ -123,8 +133,10 @@ private fun AppRoot(tick: Int) {
 private const val WIDE_MIN_DP = 600   // same breakpoint as WindowWidthSizeClass Compact -> Medium
 
 @Composable
-private fun MainTabs(tick: Int) {
-    var tab by rememberSaveable { mutableStateOf(Tab.Home) }
+private fun MainTabs(tick: Int, openUpdate: Boolean) {
+    var tab by rememberSaveable(openUpdate) {
+        mutableStateOf(if (openUpdate) Tab.About else Tab.Home)
+    }
     val haptic = LocalHapticFeedback.current
     val stateHolder = rememberSaveableStateHolder()
     val wide = LocalConfiguration.current.screenWidthDp >= WIDE_MIN_DP
