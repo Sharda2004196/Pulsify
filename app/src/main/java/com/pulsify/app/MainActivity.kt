@@ -59,6 +59,7 @@ import com.pulsify.app.core.IslandSettings
 import com.pulsify.app.core.Perms
 import com.pulsify.app.core.Updater
 import com.pulsify.app.island.IslandService
+import com.pulsify.app.island.IslandController
 import com.pulsify.app.island.IslandHealth
 import com.pulsify.app.ui.onboarding.OnboardingScreen
 import com.pulsify.app.ui.screens.AboutScreen
@@ -83,6 +84,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         IslandSettings.init(this)
+        IslandController.attach(this)   // Home previews resolve app icons before any service starts
         openUpdate = intent?.getBooleanExtra(Updater.EXTRA_OPEN_UPDATE, false) ?: false
         setContent { AppTheme { AppRoot(tick, openUpdate) } }
     }

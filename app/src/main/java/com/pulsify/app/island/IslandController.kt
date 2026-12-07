@@ -180,16 +180,18 @@ object IslandController {
 
     fun attach(ctx: Context) { appCtx = ctx.applicationContext }
 
-    private val iconCache = HashMap<String, Drawable?>()
+    // Never cache a failed lookup: on a fresh install a preview can ask before a service has
+    // attached a context, and caching null there used to force the letter avatar forever.
+    private val iconCache = java.util.concurrent.ConcurrentHashMap<String, Drawable>()
 
     /** Launcher icon of a package, resolved once per package and shared by notifications + previews. */
     fun appIcon(pkg: String): Drawable? {
-        if (iconCache.containsKey(pkg)) return iconCache[pkg]
-        val ctx = appCtx
-        val d = if (ctx == null) null else runCatching {
+        iconCache[pkg]?.let { return it }
+        val ctx = appCtx ?: return null
+        val d = runCatching {
             val ai = ctx.packageManager.getApplicationInfo(pkg, 0)
             ctx.packageManager.getApplicationIcon(ai)
-        }.getOrNull()
+        }.getOrNull() ?: return null
         iconCache[pkg] = d
         return d
     }
